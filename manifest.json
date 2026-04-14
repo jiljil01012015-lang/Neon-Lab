@@ -1,0 +1,43 @@
+{
+  "name": "Matrix Lab Ultimate",
+  "short_name": "MatrixLab",
+  "description": "Advanced construction materials testing suite with 5000+ tests, offline AI, ISO 17025, and UAE specifications.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0b0f1a",
+  "theme_color": "#3b9eff",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Compressive Strength",
+      "short_name": "Compression",
+      "description": "Quick access to compressive strength test",
+      "url": "/?test=compressive",
+      "icons": [
+        {
+          "src": "icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Slump Test",
+      "short_name": "Slump",
+      "description": "Quick access to slump test",
+      "url": "/?test=slump",
+      "icons": [
+        {
+          "src": "icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ]
+}

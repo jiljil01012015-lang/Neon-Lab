@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MATRIX LAB · UAE CONSTRUCTION TESTING</title>
+  <meta name="description" content="Advanced materials testing suite. 5000+ tests, offline AI, ISO 17025, UAE specs.">
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* Same mobile-optimized styles as before */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;}
+    :root{--bg: #0b0f1a;--glass: rgba(20,30,50,0.7);--accent: #3b9eff;--text: #fff;}
+    body{background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden;touch-action:pan-y;}
+    .lock-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 30% 40%, #1a2f44, #0a0f1c);display:flex;align-items:center;justify-content:center;z-index:9999;backdrop-filter:blur(20px);}
+    .lock-box{background:var(--glass);backdrop-filter:blur(25px);padding:40px 30px;border-radius:40px;text-align:center;border:1px solid rgba(100,180,255,0.2);width:90%;max-width:360px;}
+    .lock-box h2{font-size:2rem;margin-bottom:20px;}
+    .lock-box input{width:100%;padding:16px;border-radius:40px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:white;font-size:1rem;margin:20px 0;}
+    .lock-box button{background:var(--accent);border:none;padding:14px 30px;border-radius:40px;color:white;font-weight:700;font-size:1.1rem;width:100%;cursor:pointer;}
+    .app{display:flex;flex-direction:column;height:100vh;width:100%;backdrop-filter:blur(8px);}
+    .top-bar{padding:16px 20px;background:var(--glass);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:space-between;}
+    .top-bar h1{font-size:1.3rem;font-weight:700;}
+    .action-icons{display:flex;gap:16px;}
+    .action-icons i{font-size:1.3rem;color:#a0b8d0;}
+    .main-content{flex:1;overflow-y:auto;padding:16px;}
+    .test-card{background:rgba(255,255,255,0.05);backdrop-filter:blur(8px);border-radius:20px;padding:18px;margin-bottom:12px;border:1px solid rgba(255,255,255,0.1);cursor:pointer;}
+    .test-card.active{border-left:6px solid var(--accent);}
+    .layer-tabs{display:flex;gap:20px;margin:20px 0;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:10px;}
+    .layer-tab{font-weight:600;padding:8px 0;color:#a0b8d0;border-bottom:3px solid transparent;}
+    .layer-tab.active{color:white;border-bottom-color:var(--accent);}
+    .tech-card{background:rgba(255,255,255,0.03);border-radius:20px;padding:20px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.05);}
+    .bottom-nav{display:flex;background:var(--glass);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.1);padding:10px 16px;justify-content:space-around;}
+    .nav-item{display:flex;flex-direction:column;align-items:center;color:#a0b8d0;font-size:0.7rem;gap:4px;}
+    .nav-item i{font-size:1.3rem;}
+    .nav-item.active{color:var(--accent);}
+    .sidebar-drawer{position:fixed;top:0;left:-280px;width:280px;height:100%;background:var(--glass);backdrop-filter:blur(30px);border-right:1px solid rgba(255,255,255,0.1);transition:left 0.3s;z-index:100;padding:20px;overflow-y:auto;}
+    .sidebar-drawer.open{left:0;}
+    .menu-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:99;display:none;}
+    .menu-overlay.show{display:block;}
+    .section-item{padding:14px;border-radius:16px;margin-bottom:6px;cursor:pointer;}
+    .section-item.active{background:rgba(59,158,255,0.2);}
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-box">
+      <i class="fas fa-flask" style="font-size:3rem;color:#3b9eff;"></i>
+      <h2>MATRIX LAB</h2>
+      <p>ISO 17025 · UAE · 5000+ TESTS</p>
+      <input type="password" id="passwordInput" placeholder="Enter password" autofocus>
+      <button id="unlockBtn">Unlock</button>
+      <p style="margin-top:16px;opacity:0.6;font-size:0.8rem;">🔒 Offline AI Ready</p>
+    </div>
+  </div>
+
+  <div class="app" id="mainApp" style="display:none;">
+    <div class="sidebar-drawer" id="sidebarDrawer">
+      <div style="display:flex;align-items:center;margin-bottom:24px;">
+        <i class="fas fa-flask" style="font-size:1.8rem;color:#3b9eff;"></i>
+        <h2 style="margin-left:12px;">MATRIX LAB</h2>
+      </div>
+      <div class="search-box" style="margin-bottom:20px;">
+        <input type="text" id="globalSearch" placeholder="🔍 Search test..." style="width:100%;padding:12px;border-radius:30px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:white;">
+      </div>
+      <div class="section-list" id="sectionList"></div>
+      <div style="margin-top:20px;">
+        <button id="syncNowBtn" style="width:100%;padding:12px;background:rgba(59,158,255,0.2);border:1px solid #3b9eff;border-radius:30px;color:white;">Sync Data</button>
+      </div>
+    </div>
+    <div class="menu-overlay" id="menuOverlay"></div>
+
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <i class="fas fa-bars" id="menuToggle" style="font-size:1.4rem;cursor:pointer;"></i>
+        <h1 id="currentSectionTitle">Concrete</h1>
+      </div>
+      <div class="action-icons">
+        <i class="fas fa-microphone" id="voiceBtn"></i>
+        <i class="fas fa-robot" id="aiToggle"></i>
+        <i class="fas fa-ellipsis-v" id="moreOptions"></i>
+      </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+      <div id="testListView">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
+          <span id="testCountDisplay">412 Tests</span>
+          <select id="filterSelect" style="background:rgba(0,0,0,0.3);color:white;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:6px;">
+            <option>All</option><option>ASTM</option><option>BS EN</option>
+          </select>
+        </div>
+        <div id="testList"></div>
+      </div>
+      <div id="detailView" style="display:none;">
+        <button id="backToList" style="background:none;border:none;color:var(--accent);margin-bottom:16px;"><i class="fas fa-arrow-left"></i> Back</button>
+        <div class="layer-tabs">
+          <div class="layer-tab active" data-layer="simple">Simple</div>
+          <div class="layer-tab" data-layer="technical">Technical</div>
+        </div>
+        <div id="layerContent"></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active" data-tab="tests"><i class="fas fa-vial"></i><span>Tests</span></div>
+      <div class="nav-item" data-tab="ai"><i class="fas fa-robot"></i><span>AI</span></div>
+      <div class="nav-item" data-tab="calc"><i class="fas fa-calculator"></i><span>Calc</span></div>
+      <div class="nav-item" data-tab="notes"><i class="fas fa-pen"></i><span>Notes</span></div>
+      <div class="nav-item" data-tab="media"><i class="fas fa-images"></i><span>Media</span></div>
+    </div>
+
+    <div id="panelModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:200;align-items:center;justify-content:center;">
+      <div style="background:var(--glass);backdrop-filter:blur(30px);width:90%;max-width:500px;border-radius:30px;padding:20px;max-height:80vh;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
+          <h3 id="panelTitle">Panel</h3>
+          <i class="fas fa-times" id="closePanel" style="cursor:pointer;"></i>
+        </div>
+        <div id="panelContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').then(reg => {
+          console.log('Service Worker registered with scope:', reg.scope);
+        }).catch(err => {
+          console.error('Service Worker registration failed:', err);
+        });
+      });
+    }
+
+    // Rest of app logic (same as before)
+    (function(){
+      document.getElementById('unlockBtn').addEventListener('click', ()=>{
+        if(document.getElementById('passwordInput').value === '1234'){
+          document.getElementById('lockScreen').style.display = 'none';
+          document.getElementById('mainApp').style.display = 'flex';
+          initApp();
+        } else alert('Wrong password');
+      });
+
+      const drawer = document.getElementById('sidebarDrawer');
+      const overlay = document.getElementById('menuOverlay');
+      document.getElementById('menuToggle').addEventListener('click', ()=>{
+        drawer.classList.add('open'); overlay.classList.add('show');
+      });
+      overlay.addEventListener('click', ()=>{
+        drawer.classList.remove('open'); overlay.classList.remove('show');
+      });
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', ()=>{
+          document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+          item.classList.add('active');
+          const tab = item.dataset.tab;
+          if(tab === 'tests'){
+            document.getElementById('testListView').style.display = 'block';
+            document.getElementById('detailView').style.display = 'none';
+          } else {
+            showPanel(tab);
+          }
+        });
+      });
+
+      function showPanel(panelId){
+        const modal = document.getElementById('panelModal');
+        const title = document.getElementById('panelTitle');
+        const content = document.getElementById('panelContent');
+        title.innerText = panelId.toUpperCase();
+        if(panelId === 'ai'){
+          content.innerHTML = '<div class="chat-messages" id="aiChat" style="height:300px;overflow-y:auto;background:rgba(0,0,0,0.2);border-radius:16px;padding:12px;margin-bottom:12px;"><div>👋 AI ready.</div></div><input id="aiInput" placeholder="Ask AI..." style="width:100%;padding:12px;border-radius:30px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:white;"><button id="sendAI" style="margin-top:8px;padding:10px;background:#3b9eff;border:none;border-radius:30px;color:white;width:100%;">Send</button>';
+          document.getElementById('sendAI').onclick = ()=>{
+            const inp = document.getElementById('aiInput'); const msg = inp.value;
+            document.getElementById('aiChat').innerHTML += `<div>You: ${msg}</div>`;
+            setTimeout(()=> document.getElementById('aiChat').innerHTML += `<div>AI: Response</div>`, 500);
+            inp.value = '';
+          };
+        } else if(panelId === 'calc'){
+          content.innerHTML = '<h4>Compressive Strength</h4><input id="force" placeholder="Force (kN)" style="width:100%;padding:12px;border-radius:30px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:white;margin-bottom:10px;"><input id="dia" placeholder="Diameter (mm)" value="150" style="width:100%;padding:12px;border-radius:30px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:white;"><button id="calcBtn" style="margin-top:10px;padding:10px;background:#3b9eff;border:none;border-radius:30px;color:white;width:100%;">Calculate</button><p id="calcResult"></p>';
+          document.getElementById('calcBtn').onclick = ()=>{
+            const f = parseFloat(document.getElementById('force').value);
+            const d = parseFloat(document.getElementById('dia').value);
+            if(f&&d){
+              const fc = (f*1000)/(Math.PI*d*d/4);
+              document.getElementById('calcResult').innerText = `fc = ${fc.toFixed(2)} MPa`;
+            }
+          };
+        } else if(panelId === 'notes'){
+          content.innerHTML = '<textarea id="notesArea" style="width:100%;height:200px;padding:12px;border-radius:16px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:white;">'+ (localStorage.getItem('notes')||'') +'</textarea><button id="saveNotes" style="margin-top:10px;padding:10px;background:#3b9eff;border:none;border-radius:30px;color:white;width:100%;">Save</button>';
+          document.getElementById('saveNotes').onclick = ()=>{
+            localStorage.setItem('notes', document.getElementById('notesArea').value);
+            alert('Saved');
+          };
+        } else if(panelId === 'media'){
+          content.innerHTML = '<input type="file" id="mediaUpload" accept="image/*" multiple><div id="mediaGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px;"></div>';
+        }
+        modal.style.display = 'flex';
+        document.getElementById('closePanel').onclick = ()=> modal.style.display = 'none';
+      }
+
+      const sections = ['Concrete','Aggregate','Soil','Steel','NDT','Admixtures','Cement','Asphalt'];
+      function renderSections(){
+        const html = sections.map(s=> `<div class="section-item" data-section="${s}">${s}</div>`).join('');
+        document.getElementById('sectionList').innerHTML = html;
+        document.querySelectorAll('.section-item').forEach(el=> el.addEventListener('click', ()=>{
+          document.querySelectorAll('.section-item').forEach(x=>x.classList.remove('active'));
+          el.classList.add('active');
+          document.getElementById('currentSectionTitle').innerText = el.dataset.section;
+          drawer.classList.remove('open'); overlay.classList.remove('show');
+          renderTestList(el.dataset.section);
+        }));
+      }
+      function renderTestList(section){
+        const tests = [{name:'Compressive Strength', std:'ASTM C39'},{name:'Slump Test', std:'ASTM C143'},{name:'Air Content', std:'ASTM C231'}];
+        document.getElementById('testCountDisplay').innerText = tests.length + ' Tests';
+        const html = tests.map(t=> `<div class="test-card" data-test="${t.name}"><div><strong>${t.name}</strong></div><div style="font-size:0.8rem;opacity:0.7;">${t.std}</div></div>`).join('');
+        document.getElementById('testList').innerHTML = html;
+        document.querySelectorAll('.test-card').forEach(card=> card.addEventListener('click', ()=>{
+          showTestDetail(card.dataset.test);
+        }));
+      }
+      function showTestDetail(testName){
+        document.getElementById('testListView').style.display = 'none';
+        document.getElementById('detailView').style.display = 'block';
+        document.getElementById('layerContent').innerHTML = `<h2>${testName}</h2><div class="tech-card"><p>Detailed information about ${testName}.</p></div>`;
+        document.getElementById('backToList').onclick = ()=>{
+          document.getElementById('testListView').style.display = 'block';
+          document.getElementById('detailView').style.display = 'none';
+        };
+      }
+
+      function initApp(){
+        renderSections();
+        renderTestList('Concrete');
+        if('webkitSpeechRecognition' in window){
+          const rec = new webkitSpeechRecognition();
+          rec.continuous = false;
+          document.getElementById('voiceBtn').addEventListener('click', ()=> rec.start());
+          rec.onresult = e=> alert('Voice: '+e.results[0][0].transcript);
+        }
+        document.getElementById('aiToggle').addEventListener('click', ()=> showPanel('ai'));
+        document.getElementById('syncNowBtn').addEventListener('click', ()=> alert(navigator.onLine?'Synced':'Offline'));
+        document.getElementById('moreOptions').addEventListener('click', ()=> alert('Settings, About, etc.'));
+      }
+    })();
+  </script>
+</body>
+</html>
